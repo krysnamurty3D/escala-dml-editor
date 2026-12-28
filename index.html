@@ -522,6 +522,16 @@ tr.esp-row .td-dia{color:#c03030;}
 .add-grupo-form input,.add-grupo-form select{background:var(--bg);border:1px solid var(--border);
   border-radius:6px;color:var(--white);font-size:12px;padding:6px 10px;font-family:var(--font);}
 .add-grupo-form input{flex:1;min-width:180px;}
+.config-row[draggable=true]{cursor:grab;user-select:none;gap:8px;}
+.config-row[draggable=true]:active{cursor:grabbing;}
+.config-row.arrastando{opacity:.35;}
+.config-grip{color:var(--muted);font-size:15px;line-height:1;}
+.config-row-info{display:flex;align-items:center;gap:8px;flex:1;min-width:0;}
+.config-section.drop-ativo{outline:2px dashed var(--teal);outline-offset:3px;background:rgba(42,180,130,.06);}
+.config-section.vazia-drop{min-height:40px;}
+.config-empty-hint{font-size:11px;color:var(--muted);font-style:italic;padding:6px 0;}
+.config-trash{margin-top:4px;margin-bottom:16px;border:2px dashed var(--border);border-radius:10px;padding:16px;text-align:center;color:var(--muted);font-size:13px;transition:border-color .15s,color .15s,background .15s;}
+.config-trash.drop-ativo{border-color:#e06060;color:#e06060;background:rgba(224,96,96,.08);}
 
 /* ── ANUAL ── */
 .anual-mes-hdr{font-size:12px;font-weight:700;color:var(--teal-light);
@@ -1139,7 +1149,9 @@ tr.esp-row .td-dia{color:#c03030;}
 <!-- CONFIGURAÇÕES DE GRUPOS -->
 <div id="page-config" class="page">
   <div class="section-top"><h2><i class=ph-gear></i> Gestão de Grupos</h2></div>
+  <p style="color:var(--muted);font-size:12px;margin:-8px 0 14px"><i class=ph-hand-pointer></i> Arraste um grupo para mudar de categoria, ou solte na lixeira abaixo para remover.</p>
   <div id="config-body"></div>
+  <div class="config-trash" id="config-trash"><i class=ph-trash></i> Solte um grupo aqui para remover</div>
   <div class="config-section">
     <h3><i class=ph-plus></i> Adicionar Novo</h3>
     <div class="add-grupo-form">
@@ -1510,6 +1522,7 @@ const GRUPOS_DEFAULT = {
   "Grupos de Coreografia":["SEMEARTE","KYRIOS"],
   "Cantores":["THIAGO E GABRIELLY LEMOS","RIVAILDA","DIAC. MARCOS ANTÔNIO","IRMÃ GORETTI"]
 };
+const CATEGORIAS_GRUPOS=Object.keys(GRUPOS_DEFAULT);
 
 function migrarGrupos(g){
   if(g['Grupo Vocal']&&!g['Grupos Vocais']){g['Grupos Vocais']=g['Grupo Vocal'];delete g['Grupo Vocal'];}
@@ -2818,16 +2831,83 @@ function imprimirAnual(){
 function renderConfig(){
   const body=document.getElementById('config-body');
   body.innerHTML='';
-  for(const[cat,lista]of Object.entries(GRUPOS)){
-    const sec=document.createElement('div');sec.className='config-section';
+  const categorias=[...CATEGORIAS_GRUPOS,...Object.keys(GRUPOS).filter(c=>!CATEGORIAS_GRUPOS.includes(c))];
+  for(const cat of categorias){
+    const lista=GRUPOS[cat]||[];
+    const sec=document.createElement('div');
+    sec.className='config-section';
+    sec.dataset.cat=cat;
+    sec.ondragover=_catDragOver;
+    sec.ondragleave=_catDragLeave;
+    sec.ondrop=_catDrop;
     sec.innerHTML=`<h3>${cat}</h3>`+
-      lista.map(g=>`
-        <div class="config-row">
-          <div><div class="config-nome">${g}</div><div class="config-cat">${cat}</div></div>
+      (lista.length?lista.map(g=>`
+        <div class="config-row" draggable="true" ondragstart="_grupoDragStart(event,'${cat}','${g.replace(/'/g,"\\'")}')" ondragend="_grupoDragEnd(event)">
+          <div class="config-row-info"><i class="ph-dots-six-vertical config-grip"></i><div><div class="config-nome">${g}</div><div class="config-cat">${cat}</div></div></div>
           <button class="btn-danger" onclick="removerGrupo('${cat}','${g.replace(/'/g,"\\'")}')"><i class=ph-trash></i> Remover</button>
-        </div>`).join('');
+        </div>`).join(''):'<div class="config-empty-hint">Arraste um grupo aqui para colocá-lo nesta categoria</div>');
     body.appendChild(sec);
   }
+  const trash=document.getElementById('config-trash');
+  if(trash){trash.ondragover=_trashDragOver;trash.ondragleave=_catDragLeave;trash.ondrop=_trashDrop;}
+}
+
+// ── Arrastar grupos entre categorias / até a lixeira ──
+let _grupoArrastado=null;
+
+function _grupoDragStart(ev,cat,nome){
+  _grupoArrastado={cat,nome};
+  ev.dataTransfer.effectAllowed='move';
+  try{ev.dataTransfer.setData('text/plain',nome);}catch(e){}
+  ev.currentTarget.classList.add('arrastando');
+}
+function _grupoDragEnd(ev){
+  ev.currentTarget.classList.remove('arrastando');
+  document.querySelectorAll('.drop-ativo').forEach(el=>el.classList.remove('drop-ativo'));
+  _grupoArrastado=null;
+}
+function _catDragOver(ev){
+  if(!_grupoArrastado)return;
+  ev.preventDefault();
+  ev.currentTarget.classList.add('drop-ativo');
+}
+function _catDragLeave(ev){
+  ev.currentTarget.classList.remove('drop-ativo');
+}
+function _catDrop(ev){
+  ev.preventDefault();
+  ev.currentTarget.classList.remove('drop-ativo');
+  if(!_grupoArrastado)return;
+  const catDestino=ev.currentTarget.dataset.cat;
+  const{cat:catOrigem,nome}=_grupoArrastado;
+  _grupoArrastado=null;
+  if(catOrigem===catDestino)return;
+  _moverGrupo(catOrigem,catDestino,nome);
+}
+function _trashDragOver(ev){
+  if(!_grupoArrastado)return;
+  ev.preventDefault();
+  ev.currentTarget.classList.add('drop-ativo');
+}
+function _trashDrop(ev){
+  ev.preventDefault();
+  ev.currentTarget.classList.remove('drop-ativo');
+  if(!_grupoArrastado)return;
+  const{cat,nome}=_grupoArrastado;
+  _grupoArrastado=null;
+  removerGrupo(cat,nome);
+}
+function _moverGrupo(catOrigem,catDestino,nome){
+  if(!GRUPOS[catDestino])GRUPOS[catDestino]=[];
+  if(GRUPOS[catDestino].includes(nome)){toast('<i class=ph-warning></i> Já existe em '+catDestino);return;}
+  GRUPOS[catOrigem]=(GRUPOS[catOrigem]||[]).filter(g=>g!==nome);
+  if(!GRUPOS[catOrigem].length)delete GRUPOS[catOrigem];
+  GRUPOS[catDestino].push(nome);
+  saveGrupos(GRUPOS);
+  salvarConfigFirebase();
+  sincronizarEscalaPublica();
+  _refreshGruposViews();
+  toast('<i class=ph-arrows-left-right></i> "'+nome+'" movido para '+catDestino);
 }
 
 function _refreshGruposViews(){
