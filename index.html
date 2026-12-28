@@ -517,7 +517,6 @@ tr.esp-row .td-dia{color:#c03030;}
 .config-row{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);}
 .config-row:last-child{border-bottom:none;}
 .config-nome{font-size:13px;}
-.config-cat{font-size:10px;color:var(--muted);margin-top:2px;}
 .add-grupo-form{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;}
 .add-grupo-form input,.add-grupo-form select{background:var(--bg);border:1px solid var(--border);
   border-radius:6px;color:var(--white);font-size:12px;padding:6px 10px;font-family:var(--font);}
@@ -527,11 +526,15 @@ tr.esp-row .td-dia{color:#c03030;}
 .config-row.arrastando{opacity:.35;}
 .config-grip{color:var(--muted);font-size:15px;line-height:1;}
 .config-row-info{display:flex;align-items:center;gap:8px;flex:1;min-width:0;}
+.config-row-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end;}
+.config-mover-sel{background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--white);font-size:12px;padding:6px 8px;font-family:var(--font);}
 .config-section.drop-ativo{outline:2px dashed var(--teal);outline-offset:3px;background:rgba(42,180,130,.06);}
 .config-section.vazia-drop{min-height:40px;}
 .config-empty-hint{font-size:11px;color:var(--muted);font-style:italic;padding:6px 0;}
 .config-trash{margin-top:4px;margin-bottom:16px;border:2px dashed var(--border);border-radius:10px;padding:16px;text-align:center;color:var(--muted);font-size:13px;transition:border-color .15s,color .15s,background .15s;}
 .config-trash.drop-ativo{border-color:#e06060;color:#e06060;background:rgba(224,96,96,.08);}
+.comunic-layout{display:grid;grid-template-columns:minmax(340px,440px) 1fr;gap:24px;align-items:start;margin-bottom:8px;}
+@media (max-width:900px){.comunic-layout{grid-template-columns:1fr;}}
 
 /* ── ANUAL ── */
 .anual-mes-hdr{font-size:12px;font-weight:700;color:var(--teal-light);
@@ -1265,7 +1268,7 @@ tr.esp-row .td-dia{color:#c03030;}
       <button class="btn btn-primary btn-sm" onclick="salvarInstrumentosConfig()">💾 Salvar instrumentos</button>
     </div>
   </div>
-  <div id="solic-list"><div class="empty-state"><div class="icon">⏳</div><p>Carregando solicitações...</p></div></div>
+  <div id="solic-list"><div class="empty-state"><div class="icon"><i class=ph-hourglass></i></div><p>Carregando solicitações...</p></div></div>
 </div>
 <!-- EVENTOS (fora da escala) -->
 <div id="page-eventos" class="page">
@@ -1287,7 +1290,7 @@ tr.esp-row .td-dia{color:#c03030;}
       <button class="btn btn-primary btn-sm" onclick="criarEvento()"><i class=ph-plus></i> Criar evento</button>
     </div>
   </div>
-  <div id="eventos-list"><div class="empty-state"><div class="icon">⏳</div><p>Carregando eventos...</p></div></div>
+  <div id="eventos-list"><div class="empty-state"><div class="icon"><i class=ph-hourglass></i></div><p>Carregando eventos...</p></div></div>
 </div>
 <!-- ESTÚDIO: CHECKLIST + HORÁRIO -->
 <div id="page-estudio" class="page">
@@ -1306,7 +1309,7 @@ tr.esp-row .td-dia{color:#c03030;}
       <div style="font-size:12px;font-weight:700;color:var(--teal);text-transform:uppercase;letter-spacing:1px">🗓 Dia e horário fixo de ensaio</div>
       <button class="btn btn-outline btn-sm" onclick="salvarEnsaioDias()">💾 Salvar dias de ensaio</button>
     </div>
-    <div class="riders-grid" id="ensaio-dias-grid"><div class="empty-state"><div class="icon">⏳</div><p>Carregando grupos...</p></div></div>
+    <div class="riders-grid" id="ensaio-dias-grid"><div class="empty-state"><div class="icon"><i class=ph-hourglass></i></div><p>Carregando grupos...</p></div></div>
   </div>
   <div class="estudio-cfg">
     <div style="font-size:12px;font-weight:700;color:var(--teal);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px">✅ Itens do checklist (um por linha)</div>
@@ -1320,40 +1323,48 @@ tr.esp-row .td-dia{color:#c03030;}
 </div>
 <!-- COMUNICAÇÕES: AGENDA EXTERNA POR GRUPO -->
 <div id="page-comunic" class="page">
-  <!-- CENTRAL: resumo de pendências de Solicitações, Riders, Estúdio e Agenda -->
-  <div id="central-pendencias-wrap" style="width:100%;max-width:700px;margin-bottom:24px"></div>
-  <!-- ENVIAR: Comunicados para os líderes -->
-  <div style="width:100%;max-width:700px;margin-bottom:24px">
-    <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px 24px">
-      <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px">
-        <span style="font-size:18px"><i class=ph-megaphone></i></span>
-        <span style="font-size:13px;font-weight:700;color:var(--teal);text-transform:uppercase;letter-spacing:1px">Enviar Comunicado aos Líderes</span>
+  <div class="comunic-layout">
+    <!-- COLUNA A: resumo de pendências + calendário da agenda externa -->
+    <div class="comunic-col-a">
+      <div id="central-pendencias-wrap" style="margin-bottom:24px"></div>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+        <span style="font-size:16px"><i class=ph-calendar-check></i></span>
+        <span style="font-size:13px;font-weight:700;color:var(--teal);text-transform:uppercase;letter-spacing:1px">Calendário da Agenda Externa</span>
       </div>
-      <p style="font-size:11px;color:var(--muted);margin-bottom:14px">Cada comunicado enviado aparece como aviso na página pública e fica registrado no histórico abaixo.</p>
-      <input id="aviso-titulo" type="text" placeholder="Título do comunicado (ex: Atenção!)" maxlength="80"
-        style="width:100%;background:var(--navy);border:1px solid var(--border);border-radius:8px;color:var(--white);font-size:13px;padding:8px 12px;margin-bottom:10px;font-family:inherit;box-sizing:border-box">
-      <textarea id="aviso-texto" rows="3" placeholder="Mensagem do comunicado..." maxlength="400"
-        style="width:100%;background:var(--navy);border:1px solid var(--border);border-radius:8px;color:var(--white);font-size:13px;padding:8px 12px;resize:vertical;font-family:inherit;box-sizing:border-box"></textarea>
-      <div style="display:flex;align-items:center;justify-content:flex-end;margin-top:12px">
-        <button class="btn btn-primary btn-sm" onclick="enviarComunicado()"><i class=ph-share-network></i> Enviar comunicado</button>
-      </div>
-      <div style="margin-top:18px;border-top:1px solid var(--border);padding-top:14px">
-        <div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px">Histórico de comunicados enviados</div>
-        <div id="comunicados-enviados-list"><p style="font-size:12px;color:var(--muted)"><i class=ph-hourglass></i> Carregando...</p></div>
+      <div id="agenda-calendario-wrap"></div>
+    </div>
+    <!-- COLUNA B: Enviar Comunicados para os líderes -->
+    <div class="comunic-col-b">
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px 24px">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px">
+          <span style="font-size:18px"><i class=ph-megaphone></i></span>
+          <span style="font-size:13px;font-weight:700;color:var(--teal);text-transform:uppercase;letter-spacing:1px">Enviar Comunicado aos Líderes</span>
+        </div>
+        <p style="font-size:11px;color:var(--muted);margin-bottom:14px">Cada comunicado enviado aparece como aviso na página pública e fica registrado no histórico abaixo.</p>
+        <input id="aviso-titulo" type="text" placeholder="Título do comunicado (ex: Atenção!)" maxlength="80"
+          style="width:100%;background:var(--navy);border:1px solid var(--border);border-radius:8px;color:var(--white);font-size:13px;padding:8px 12px;margin-bottom:10px;font-family:inherit;box-sizing:border-box">
+        <textarea id="aviso-texto" rows="3" placeholder="Mensagem do comunicado..." maxlength="400"
+          style="width:100%;background:var(--navy);border:1px solid var(--border);border-radius:8px;color:var(--white);font-size:13px;padding:8px 12px;resize:vertical;font-family:inherit;box-sizing:border-box"></textarea>
+        <div style="display:flex;align-items:center;justify-content:flex-end;margin-top:12px">
+          <button class="btn btn-primary btn-sm" onclick="enviarComunicado()"><i class=ph-share-network></i> Enviar comunicado</button>
+        </div>
+        <div style="margin-top:18px;border-top:1px solid var(--border);padding-top:14px">
+          <div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px">Histórico de comunicados enviados</div>
+          <div id="comunicados-enviados-list"><p style="font-size:12px;color:var(--muted)"><i class=ph-hourglass></i> Carregando...</p></div>
+        </div>
       </div>
     </div>
   </div>
-  <!-- RECEBER: Agenda Externa dos Grupos -->
-  <div class="riders-header">
+  <!-- RECEBER: Agenda Externa dos Grupos (lista detalhada, largura cheia) -->
+  <div class="riders-header" style="margin-top:24px">
     <div>
       <h2 style="color:var(--teal);font-size:17px"><i class=ph-tray></i> Receber dos Líderes — Agenda Externa dos Grupos</h2>
       <p class="riders-desc">Compromissos fora da igreja (dia, horário e local) avisados pelos próprios grupos, corais e cantores na página pública. Histórico por grupo, visível apenas aqui.</p>
     </div>
     <button class="btn btn-outline btn-sm" onclick="renderComunicacoesAdmin()">↻ Atualizar</button>
   </div>
-  <div id="agenda-calendario-wrap" style="max-width:420px"></div>
   <input class="hist-search" type="text" id="comunic-busca" placeholder="Buscar por grupo, local ou data..." oninput="_filtrarComunicacoesAdmin(this.value)" style="width:100%;max-width:400px;margin-bottom:16px">
-  <div id="comunicacoes-list"><div class="empty-state"><div class="icon">⏳</div><p>Carregando agendas...</p></div></div>
+  <div id="comunicacoes-list"><div class="empty-state"><div class="icon"><i class=ph-hourglass></i></div><p>Carregando agendas...</p></div></div>
 </div>
 <!-- QR CODE -->
 <div id="page-qr" class="page">
@@ -1365,6 +1376,18 @@ tr.esp-row .td-dia{color:#c03030;}
   <div class="qr-section"><h3><i class=ph-lightbulb></i> Como usar</h3><p style="font-size:13px;color:var(--muted);line-height:1.7">1. Exporte a página clicando em <strong style="color:var(--teal)"><i class=ph-globe></i> Página</strong><br>2. Publique no Netlify e copie o link<br>3. Cole o link acima e gere o QR Code<br>4. Baixe e compartilhe no grupo do WhatsApp ou imprima para o mural do DML</p></div>
 </div>
 </main>
+
+<!-- MODAL CONFIRMAÇÃO (substitui confirm() nativo do navegador) -->
+<div class="modal-overlay" id="confirm-modal-overlay" onclick="if(event.target===this)_confirmModalResolve(false)">
+  <div class="modal" style="width:420px">
+    <h3 id="confirm-modal-titulo"><i class=ph-warning></i> Confirmar</h3>
+    <p id="confirm-modal-msg" style="font-size:13px;color:var(--white);line-height:1.6;white-space:pre-line;margin-bottom:0"></p>
+    <div class="modal-actions">
+      <button class="btn btn-ghost btn-sm" onclick="_confirmModalResolve(false)">Cancelar</button>
+      <button class="btn-danger" id="confirm-modal-btn-ok" onclick="_confirmModalResolve(true)">Confirmar</button>
+    </div>
+  </div>
+</div>
 
 <!-- MODAL CALENDÁRIO -->
 <div class="modal-overlay" id="modal-cal">
@@ -1822,9 +1845,9 @@ function abrevDia(d){
 
 function toggleVis(id){const c=getCulto(id);if(!c)return;c.oculto=!c.oculto;renderCultos();toast(c.oculto?'<i class=ph-eye-slash></i> Oculto':'<i class=ph-eye></i> Visível');}
 
-function excluirCulto(id){
+async function excluirCulto(id){
   const c=getCulto(id);if(!c)return;
-  if(!confirm('Excluir "'+c.culto+'" ('+c.data+' — '+c.dia+' — '+c.hora+')?\n\nEsta ação não pode ser desfeita.'))return;
+  if(!await confirmModal('Excluir "'+c.culto+'" ('+c.data+' — '+c.dia+' — '+c.hora+')?\n\nEsta ação não pode ser desfeita.'))return;
   const idx=cultos.findIndex(x=>x.id===id);
   if(idx>=0)cultos.splice(idx,1);
   renderCultos();
@@ -1943,6 +1966,28 @@ function confirmarEsp(){
 }
 function fecharModal(id){document.getElementById(id).classList.remove('open');}
 document.querySelectorAll('.modal-overlay').forEach(m=>m.addEventListener('click',function(e){if(e.target===this)this.classList.remove('open');}));
+
+// ── Confirmação em modal (substitui o confirm() nativo do navegador) ──
+let _confirmModalResolver=null;
+function confirmModal(mensagem,opts){
+  opts=opts||{};
+  return new Promise(resolve=>{
+    _confirmModalResolver=resolve;
+    document.getElementById('confirm-modal-msg').textContent=mensagem;
+    const btnOk=document.getElementById('confirm-modal-btn-ok');
+    btnOk.textContent=opts.confirmText||'Confirmar';
+    btnOk.className=opts.danger===false?'btn btn-primary btn-sm':'btn-danger';
+    document.getElementById('confirm-modal-overlay').classList.add('open');
+    setTimeout(()=>btnOk.focus(),10);
+  });
+}
+function _confirmModalResolve(valor){
+  document.getElementById('confirm-modal-overlay').classList.remove('open');
+  if(_confirmModalResolver){const r=_confirmModalResolver;_confirmModalResolver=null;r(valor);}
+}
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape'&&document.getElementById('confirm-modal-overlay')?.classList.contains('open'))_confirmModalResolve(false);
+});
 
 // ═══════════════════════════════════════════════
 // PREVIEW / PDF
@@ -2313,7 +2358,7 @@ async function renderColaboradores(){
 }
 
 async function removerColaborador(key){
-  if(!confirm('Remover este colaborador?'))return;
+  if(!await confirmModal('Remover este colaborador?'))return;
   const{doc,deleteDoc}=window._fbFns;
   await deleteDoc(doc(window._fbDb,`usuarios/${getDonoUid()}/colaboradores`,key));
   toast('<i class=ph-trash></i> Colaborador removido');
@@ -2568,12 +2613,12 @@ function abrirVersoes(){
   modal.addEventListener('click',e=>{if(e.target===modal)modal.remove();});
 }
 
-function restaurarVersao(idx){
+async function restaurarVersao(idx){
   const versoes=getVersoes(sessaoId);
   const v=versoes[idx];
   if(!v)return;
   if(idx===0){toast('ℹ️ Esta já é a versão atual');return;}
-  if(!confirm(`Restaurar versão de ${new Date(v.ts).toLocaleDateString('pt-BR',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}?\n\nAs alterações atuais serão substituídas.`))return;
+  if(!await confirmModal(`Restaurar versão de ${new Date(v.ts).toLocaleDateString('pt-BR',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}?\n\nAs alterações atuais serão substituídas.`))return;
   cultos=v.cultos.map(c=>({...c,id:c.id||uid()}));
   renderCultos();
   document.getElementById('versoes-modal')?.remove();
@@ -2840,11 +2885,18 @@ function renderConfig(){
     sec.ondragover=_catDragOver;
     sec.ondragleave=_catDragLeave;
     sec.ondrop=_catDrop;
+    const outrasCategorias=categorias.filter(c=>c!==cat);
     sec.innerHTML=`<h3>${cat}</h3>`+
       (lista.length?lista.map(g=>`
         <div class="config-row" draggable="true" ondragstart="_grupoDragStart(event,'${cat}','${g.replace(/'/g,"\\'")}')" ondragend="_grupoDragEnd(event)">
-          <div class="config-row-info"><i class="ph-dots-six-vertical config-grip"></i><div><div class="config-nome">${g}</div><div class="config-cat">${cat}</div></div></div>
-          <button class="btn-danger" onclick="removerGrupo('${cat}','${g.replace(/'/g,"\\'")}')"><i class=ph-trash></i> Remover</button>
+          <div class="config-row-info"><i class="ph-dots-six-vertical config-grip"></i><div class="config-nome">${g}</div></div>
+          <div class="config-row-actions">
+            <select class="config-mover-sel" onchange="_moverGrupoSelect(this,'${cat}','${g.replace(/'/g,"\\'")}')" title="Mover para outra categoria (sem precisar arrastar)">
+              <option value="">Mover para…</option>
+              ${outrasCategorias.map(c=>`<option value="${c}">${c}</option>`).join('')}
+            </select>
+            <button class="btn-danger" onclick="removerGrupo('${cat}','${g.replace(/'/g,"\\'")}')"><i class=ph-trash></i> Remover</button>
+          </div>
         </div>`).join(''):'<div class="config-empty-hint">Arraste um grupo aqui para colocá-lo nesta categoria</div>');
     body.appendChild(sec);
   }
@@ -2897,6 +2949,12 @@ function _trashDrop(ev){
   _grupoArrastado=null;
   removerGrupo(cat,nome);
 }
+function _moverGrupoSelect(sel,catOrigem,nome){
+  const catDestino=sel.value;
+  sel.value='';
+  if(!catDestino)return;
+  _moverGrupo(catOrigem,catDestino,nome);
+}
 function _moverGrupo(catOrigem,catDestino,nome){
   if(!GRUPOS[catDestino])GRUPOS[catDestino]=[];
   if(GRUPOS[catDestino].includes(nome)){toast('<i class=ph-warning></i> Já existe em '+catDestino);return;}
@@ -2941,8 +2999,8 @@ function adicionarGrupoRT(){
   if(_addGrupo(nome,cat))document.getElementById('rt-novo-grupo-nome').value='';
 }
 
-function removerGrupo(cat,nome){
-  if(!confirm(`Remover "${nome}" da categoria "${cat}"?`))return;
+async function removerGrupo(cat,nome){
+  if(!await confirmModal(`Remover "${nome}" da categoria "${cat}"?`))return;
   GRUPOS[cat]=GRUPOS[cat].filter(g=>g!==nome);
   if(!GRUPOS[cat].length)delete GRUPOS[cat];
   saveGrupos(GRUPOS);
@@ -3496,7 +3554,7 @@ async function enviarComunicado(){
 }
 
 async function excluirComunicado(id){
-  if(!confirm('Remover este comunicado do histórico?'))return;
+  if(!await confirmModal('Remover este comunicado do histórico?'))return;
   const anterior=[..._comunicadosCache];
   _comunicadosCache=_comunicadosCache.filter(c=>c.id!==id);
   try{
@@ -3794,7 +3852,7 @@ async function salvarRiderEditor(){
 
 async function excluirRiderEditor(){
   if(!_riderEd)return;
-  if(!confirm('Excluir este rider preenchido? Essa ação não pode ser desfeita.'))return;
+  if(!await confirmModal('Excluir este rider preenchido? Essa ação não pode ser desfeita.'))return;
   try{
     const url=`https://firestore.googleapis.com/v1/projects/${_RIDER_PROJ}/databases/(default)/documents/riders/${_riderEd.slug}?key=${_RIDER_KEY}`;
     const res=await fetch(url);
@@ -3818,13 +3876,13 @@ async function renderSolic(){
   if(document.getElementById('instrumentos-itens'))document.getElementById('instrumentos-itens').value=(cfg.itens||[]).join('\n');
   const wrap=document.getElementById('solic-list');
   if(!wrap)return;
-  wrap.innerHTML='<div class="empty-state"><div class="icon">⏳</div><p>Carregando solicitações...</p></div>';
+  wrap.innerHTML='<div class="empty-state"><div class="icon"><i class=ph-hourglass></i></div><p>Carregando solicitações...</p></div>';
   try{
     const {collection,getDocs,query,orderBy}=window._fbFns;
     const snap=await getDocs(query(collection(window._fbDb,'solicitacoes'),orderBy('criadoEm','desc')));
     const itens=[];
     snap.forEach(d=>itens.push({id:d.id,...d.data()}));
-    if(!itens.length){wrap.innerHTML='<div class="empty-state"><div class="icon">📦</div><p>Nenhuma solicitação enviada ainda.</p></div>';return;}
+    if(!itens.length){wrap.innerHTML='<div class="empty-state"><div class="icon"><i class=ph-package></i></div><p>Nenhuma solicitação enviada ainda.</p></div>';return;}
     itens.sort((a,b)=>((a.status||'pendente')==='pendente'?0:1)-((b.status||'pendente')==='pendente'?0:1));
     wrap.innerHTML=itens.map(it=>{
       const dt=it.data?new Date(it.data+'T00:00:00').toLocaleDateString('pt-BR'):'—';
@@ -3887,7 +3945,7 @@ async function _solicResponder(id,status){
 }
 
 async function _solicExcluir(id){
-  if(!confirm('Excluir esta solicitação? Essa ação não pode ser desfeita.'))return;
+  if(!await confirmModal('Excluir esta solicitação? Essa ação não pode ser desfeita.'))return;
   try{
     const {doc,deleteDoc}=window._fbFns;
     await deleteDoc(doc(window._fbDb,'solicitacoes',id));
@@ -3919,7 +3977,7 @@ async function criarEvento(){
 async function renderEventos(){
   const wrap=document.getElementById('eventos-list');
   if(!wrap)return;
-  wrap.innerHTML='<div class="empty-state"><div class="icon">⏳</div><p>Carregando eventos...</p></div>';
+  wrap.innerHTML='<div class="empty-state"><div class="icon"><i class=ph-hourglass></i></div><p>Carregando eventos...</p></div>';
   try{
     const {collection,getDocs}=window._fbFns;
     const [eventosSnap,voluntariosSnap]=await Promise.all([
@@ -3968,7 +4026,7 @@ async function _eventoToggleAtivo(id,tornarAtivo){
 }
 
 async function _eventoExcluir(id){
-  if(!confirm('Excluir este evento e todas as inscrições de voluntários? Essa ação não pode ser desfeita.'))return;
+  if(!await confirmModal('Excluir este evento e todas as inscrições de voluntários? Essa ação não pode ser desfeita.'))return;
   try{
     const {doc,deleteDoc,collection,getDocs}=window._fbFns;
     await deleteDoc(doc(window._fbDb,'eventos',id));
@@ -3982,7 +4040,7 @@ async function _eventoExcluir(id){
 }
 
 async function _eventoVoluntarioExcluir(id){
-  if(!confirm('Remover este voluntário da lista?'))return;
+  if(!await confirmModal('Remover este voluntário da lista?'))return;
   try{
     const {doc,deleteDoc}=window._fbFns;
     await deleteDoc(doc(window._fbDb,'eventosVoluntarios',id));
@@ -4001,7 +4059,7 @@ function _waNumero(raw){
 
 // Abre o WhatsApp com a mensagem de aprovação/recusa já escrita, pro
 // coordenador só conferir e enviar (sem API paga de WhatsApp Business).
-function _solicNotificarWhatsapp(atual,status,justificativa){
+async function _solicNotificarWhatsapp(atual,status,justificativa){
   const numero=_waNumero(atual.whatsapp);
   if(!numero)return;
   const nome=atual.nome||atual.grupoNome||'';
@@ -4011,7 +4069,7 @@ function _solicNotificarWhatsapp(atual,status,justificativa){
     :`Olá${nome?' '+nome:''}, sua solicitação de equipamento (${itens}) não foi aprovada.${justificativa?' Motivo: '+justificativa:''}`;
   const url='https://wa.me/'+numero+'?text='+encodeURIComponent(msg);
   const win=window.open(url,'_blank');
-  if(!win&&confirm('Não consegui abrir o WhatsApp automaticamente (bloqueado pelo navegador). Abrir agora?')){
+  if(!win&&await confirmModal('Não consegui abrir o WhatsApp automaticamente (bloqueado pelo navegador). Abrir agora?',{danger:false,confirmText:'Abrir'})){
     location.href=url;
   }
 }
@@ -4026,7 +4084,7 @@ let _agendaCalSelecionado=null;
 async function renderComunicacoesAdmin(){
   const wrap=document.getElementById('comunicacoes-list');
   if(!wrap)return;
-  wrap.innerHTML='<div class="empty-state"><div class="icon">⏳</div><p>Carregando agendas...</p></div>';
+  wrap.innerHTML='<div class="empty-state"><div class="icon"><i class=ph-hourglass></i></div><p>Carregando agendas...</p></div>';
   const busca=document.getElementById('comunic-busca');
   if(busca)busca.value='';
   try{
@@ -4213,7 +4271,7 @@ function _renderComunicacoesAdminLista(itens,semVazioGeral){
   const wrap=document.getElementById('comunicacoes-list');
   if(!wrap)return;
   if(!itens.length){
-    wrap.innerHTML=`<div class="empty-state"><div class="icon">📢</div><p>${semVazioGeral?'Nenhum resultado para essa busca.':'Nenhuma agenda externa enviada ainda.'}</p></div>`;
+    wrap.innerHTML=`<div class="empty-state"><div class="icon"><i class=ph-megaphone></i></div><p>${semVazioGeral?'Nenhum resultado para essa busca.':'Nenhuma agenda externa enviada ainda.'}</p></div>`;
     return;
   }
   const porGrupo={};
@@ -4257,7 +4315,7 @@ function _renderComunicacoesAdminLista(itens,semVazioGeral){
 }
 
 async function excluirAgendaExterna(id){
-  if(!confirm('Excluir este aviso de agenda externa? Esta ação não pode ser desfeita.'))return;
+  if(!await confirmModal('Excluir este aviso de agenda externa? Esta ação não pode ser desfeita.'))return;
   try{
     const {doc,deleteDoc}=window._fbFns;
     await deleteDoc(doc(window._fbDb,'agendaExterna',id));
@@ -4299,7 +4357,7 @@ function renderEnsaioDiasGrid(){
   const grid=document.getElementById('ensaio-dias-grid');
   if(!grid)return;
   const todos=gruposLouvor();
-  if(!todos.length){grid.innerHTML='<div class="empty-state"><div class="icon">⚙️</div><p>Nenhum grupo cadastrado em "Grupos Musicais" (⚙️ Grupos).</p></div>';return;}
+  if(!todos.length){grid.innerHTML='<div class="empty-state"><div class="icon"><i class=ph-gear></i></div><p>Nenhum grupo cadastrado em "Grupos Musicais" (⚙️ Grupos).</p></div>';return;}
   const grupos=_riderCfg.grupos||{};
   grid.innerHTML=todos.map(g=>{
     const slug=grupoSlug(g);
@@ -6086,8 +6144,8 @@ function _gerarCalendarioBase(){
 // ═══════════════════════════════════════════════
 // LIMPAR ESCALA
 // ═══════════════════════════════════════════════
-function limparEscala(){
-  if(!confirm('Limpar todos os cultos da escala atual? Esta ação não pode ser desfeita.'))return;
+async function limparEscala(){
+  if(!await confirmModal('Limpar todos os cultos da escala atual? Esta ação não pode ser desfeita.'))return;
   cultos=[];
   renderCultos();
   toast('<i class=ph-trash></i> Escala limpa');
@@ -6198,8 +6256,8 @@ function salvarTemplate(){
   toast('<i class=ph-check-circle></i> Template salvo!');
 }
 
-function excluirTemplate(id){
-  if(!confirm('Excluir este template?'))return;
+async function excluirTemplate(id){
+  if(!await confirmModal('Excluir este template?'))return;
   saveTmpls(getTmpls().filter(t=>t.id!==id));
   renderTemplates();toast('<i class=ph-trash></i> Template removido');
 }
@@ -6873,18 +6931,18 @@ function atualizarToggleNotepad(){
   btn.title=temTask?`${getTasks().filter(t=>!t.done).length} tarefa(s) pendente(s)`:temNota?'Anotações (tem conteúdo)':'Anotações rápidas';
 }
 
-function limparNotepadAtual(){
+async function limparNotepadAtual(){
   if(_npAbaAtual==='geral'){
-    if(!confirm('Limpar anotações gerais?'))return;
+    if(!await confirmModal('Limpar anotações gerais?'))return;
     localStorage.removeItem(NP_KEY);
     const area=document.getElementById('notepad-area');if(area)area.value='';
   } else if(_npAbaAtual==='mes'){
     const key=npKeyMes();if(!key)return;
-    if(!confirm(`Limpar notas de ${mesLabel}?`))return;
+    if(!await confirmModal(`Limpar notas de ${mesLabel}?`))return;
     localStorage.removeItem(key);
     const area=document.getElementById('notepad-mes-area');if(area)area.value='';
   } else if(_npAbaAtual==='tasks'){
-    if(!confirm('Limpar todas as tarefas concluídas?'))return;
+    if(!await confirmModal('Limpar todas as tarefas concluídas?'))return;
     saveTasks(getTasks().filter(t=>!t.done));
     renderTasks();
   }
@@ -6912,14 +6970,14 @@ async function fazerLogin(){
 }
 
 async function fazerLogout(){
-  if(!confirm('Sair da conta?'))return;
+  if(!await confirmModal('Sair da conta?',{danger:false,confirmText:'Sair'}))return;
   await window._fbFns.signOut(window._fbAuth);
 }
 
-function menuUsuario(){
+async function menuUsuario(){
   const user=window._fbUser;
   if(!user)return;
-  if(confirm(`Logado como ${user.displayName}\n\nDeseja sair?`)) fazerLogout();
+  if(await confirmModal(`Logado como ${user.displayName}\n\nDeseja sair?`,{danger:false,confirmText:'Sair'})) fazerLogout();
 }
 
 // Callback quando auth muda
@@ -7355,7 +7413,7 @@ async function restaurarDaLixeira(id){
 }
 
 async function excluirDefinitivo(id){
-  if(!confirm('Excluir definitivamente? Esta ação não pode ser desfeita.'))return;
+  if(!await confirmModal('Excluir definitivamente? Esta ação não pode ser desfeita.'))return;
   saveLixeira(getLixeira().filter(x=>x.id!==id));
   if(window._fbUser&&window._fbFns){
     const{doc,deleteDoc}=window._fbFns;
@@ -7365,7 +7423,7 @@ async function excluirDefinitivo(id){
 }
 
 async function esvaziarLixeira(){
-  if(!confirm('Esvaziar a lixeira? Todas as escalas serão excluídas permanentemente.'))return;
+  if(!await confirmModal('Esvaziar a lixeira? Todas as escalas serão excluídas permanentemente.'))return;
   const lixeira=getLixeira();
   if(window._fbUser&&window._fbFns){
     const{doc,deleteDoc}=window._fbFns;
@@ -7442,7 +7500,7 @@ async function _excluirSessaoSemConfirm(id){
   localStorage.removeItem(SK(id));
 }
 async function excluirSessao(id){
-  if(!confirm('Mover esta escala para a lixeira?'))return;
+  if(!await confirmModal('Mover esta escala para a lixeira?'))return;
   await _excluirSessaoSemConfirm(id);
   renderHist();renderLixeira();
   toast('<i class=ph-trash></i> Movido para a lixeira');
@@ -7541,7 +7599,7 @@ async function manterEExcluirDuplicatas(mesLabelOrig,idManter){
   const ids=window._duplicatasEncontradas[mesLabelOrig]||[];
   const outros=ids.filter(id=>id!==idManter);
   if(!outros.length)return;
-  if(!confirm(`Manter apenas a versão selecionada de "${mesLabelOrig}" e mover ${outros.length} cópia(s) duplicada(s) para a lixeira?`))return;
+  if(!await confirmModal(`Manter apenas a versão selecionada de "${mesLabelOrig}" e mover ${outros.length} cópia(s) duplicada(s) para a lixeira?`))return;
   for(const id of outros){
     await _excluirSessaoSemConfirm(id);
   }
@@ -7564,7 +7622,7 @@ async function renomearEscala(id){
   if(novoId!==id){
     let existente=window._fbUser?await getSessaoFirebase(novoId):null;
     if(!existente){const r=localStorage.getItem(SK(novoId));if(r)existente=JSON.parse(r);}
-    if(existente&&!confirm(`Já existe uma escala de "${novo}". Substituir por esta?`))return;
+    if(existente&&!await confirmModal(`Já existe uma escala de "${novo}". Substituir por esta?`))return;
   }
   const novosDados={...dados,id:novoId,mesLabel:novo,savedAt:Date.now()};
   localStorage.setItem(SK(novoId),JSON.stringify(novosDados));
@@ -7591,7 +7649,7 @@ async function toggleOcultaPublicacao(id){
   if(window._fbUser)dados=await getSessaoFirebase(id);
   if(!dados){const raw=localStorage.getItem(SK(id));if(raw)dados=JSON.parse(raw);}
   if(!dados){toast('<i class=ph-warning></i> Escala não encontrada');return;}
-  if(dados.ocultaPublicacao&&!confirm(`Tornar a escala de "${dados.mesLabel}" VISÍVEL na página pública?\n\nTodos os líderes poderão vê-la.`))return;
+  if(dados.ocultaPublicacao&&!await confirmModal(`Tornar a escala de "${dados.mesLabel}" VISÍVEL na página pública?\n\nTodos os líderes poderão vê-la.`,{danger:false,confirmText:'Tornar visível'}))return;
   dados.ocultaPublicacao=!dados.ocultaPublicacao;
   localStorage.setItem(SK(id),JSON.stringify(dados));
   if(window._fbUser)await salvarSessaoFirebase(id,dados);
