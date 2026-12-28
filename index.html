@@ -408,10 +408,11 @@ tr.esp-row .td-dia{color:#c03030;}
 
 /* ── HOME CARDS (app) ── */
 .home-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;max-width:700px;width:100%;margin-bottom:8px;}
-.home-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px 14px;text-align:center;cursor:pointer;transition:all .15s;}
+.home-card{position:relative;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px 14px;text-align:center;cursor:pointer;transition:all .15s;}
 .home-card:hover{border-color:var(--teal);background:var(--glow);transform:translateY(-2px);}
 .home-card-ico{font-size:28px;margin-bottom:8px;}
 .home-card-lbl{font-size:12px;font-weight:700;color:var(--white);}
+.home-card-badge{position:absolute;top:8px;right:10px;background:var(--teal);color:#061208;font-size:11px;font-weight:800;border-radius:12px;min-width:18px;height:18px;line-height:18px;padding:0 5px;}
 
 /* ── SOLICITAÇÕES DE EQUIPAMENTO ── */
 .solic-row{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin-bottom:10px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;}
@@ -473,6 +474,7 @@ tr.esp-row .td-dia{color:#c03030;}
 .estudio-status-badge.sem-ensaio{background:rgba(255,255,255,.07);color:var(--muted);border:1px solid var(--border);}
 .estudio-status-badge.sem-config{background:rgba(255,255,255,.05);color:var(--muted);border:1px dashed var(--border);}
 .nav-badge{background:#e06060;color:#fff;font-size:9px;font-weight:800;border-radius:10px;padding:1px 6px;margin-left:4px;}
+.nav-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#e06060;vertical-align:middle;}
 
 /* ── DASHBOARD ── */
 .dash-hdr{margin-bottom:16px;}
@@ -883,12 +885,12 @@ tr.esp-row .td-dia{color:#c03030;}
       <button class="nav-pill" data-page="comunic" onclick="irPara('comunic')"><i class=ph-megaphone></i> Comunicações</button>
       <button class="nav-pill" id="pill-semana" data-page="semana" onclick="irPara('semana')" style="display:none"><i class=ph-calendar-dots></i> Semana</button>
       <div class="nav-dropdown" id="nav-dropdown-config">
-        <button class="nav-pill" onclick="toggleNavDropdown(event)"><i class=ph-gear></i> Mais <i class=ph-caret-down></i></button>
+        <button class="nav-pill" onclick="toggleNavDropdown(event)"><i class=ph-gear></i> Mais <span class="nav-dot" id="mais-nav-dot" style="display:none"></span> <i class=ph-caret-down></i></button>
         <div class="nav-dropdown-menu" id="nav-dropdown-menu">
           <button class="nav-dropdown-item" data-page="config" onclick="irPara('config')"><i class=ph-gear></i> Grupos</button>
           <button class="nav-dropdown-item" data-page="tmpl" onclick="irPara('tmpl')"><i class=ph-clipboard-text></i> Templates</button>
           <button class="nav-dropdown-item" data-page="colab" onclick="irPara('colab')"><i class=ph-users></i> Colaboradores</button>
-          <button class="nav-dropdown-item" data-page="solic" onclick="irPara('solic')"><i class=ph-package></i> Solicitações</button>
+          <button class="nav-dropdown-item" data-page="solic" onclick="irPara('solic')"><i class=ph-package></i> Solicitações<span class="nav-badge" id="solic-nav-badge" style="display:none"></span></button>
           <button class="nav-dropdown-item" data-page="estudio" onclick="irPara('estudio')"><i class=ph-list-checks></i> Estúdio<span class="nav-badge" id="estudio-nav-badge" style="display:none"></span></button>
           <button class="nav-dropdown-item" data-page="eventos" onclick="irPara('eventos')"><i class=ph-hand-waving></i> Eventos</button>
         </div>
@@ -941,15 +943,19 @@ tr.esp-row .td-dia{color:#c03030;}
         <div class="home-card-ico">🗓</div><div class="home-card-lbl">Escala</div>
       </div>
       <div class="home-card" onclick="irPara('solic')">
+        <span class="home-card-badge" id="home-badge-solic" style="display:none">0</span>
         <div class="home-card-ico">📦</div><div class="home-card-lbl">Solicitações</div>
       </div>
       <div class="home-card" onclick="irPara('comunic')">
+        <span class="home-card-badge" id="home-badge-comunic" style="display:none">0</span>
         <div class="home-card-ico">📢</div><div class="home-card-lbl">Comunicações</div>
       </div>
       <div class="home-card" onclick="irPara('riders')">
+        <span class="home-card-badge" id="home-badge-riders" style="display:none">0</span>
         <div class="home-card-ico">🎛</div><div class="home-card-lbl">RT</div>
       </div>
       <div class="home-card" onclick="irPara('estudio')">
+        <span class="home-card-badge" id="home-badge-estudio" style="display:none">0</span>
         <div class="home-card-ico">📋</div><div class="home-card-lbl">Estúdio</div>
       </div>
     </div>
@@ -4255,6 +4261,47 @@ async function renderCentralPendencias(){
   }
 }
 
+async function _centralAgendaRecente(dias){
+  try{
+    const {collection,getDocs}=window._fbFns;
+    const snap=await getDocs(collection(window._fbDb,'agendaExterna'));
+    const corte=Date.now()-dias*86400000;
+    const itens=[];
+    snap.forEach(d=>{const x=d.data();if(x.criadoEm&&x.criadoEm>=corte)itens.push({id:d.id,...x});});
+    return itens;
+  }catch(e){return [];}
+}
+
+// Badges de pendência nos cards da Home — mesmos dados da Central (Comunicações),
+// resumidos para quem ainda não entrou em nenhuma aba específica.
+async function renderHomeBadges(){
+  const mapa={solic:'home-badge-solic',riders:'home-badge-riders',estudio:'home-badge-estudio',comunic:'home-badge-comunic'};
+  if(!Object.values(mapa).some(id=>document.getElementById(id)))return;
+  try{
+    const [solicPend,ridersRec,estAtrasados,agendaRec]=await Promise.all([
+      _centralSolicPendentes(),
+      _centralRidersRecentes(3),
+      _centralEstudioAtrasados(),
+      _centralAgendaRecente(7)
+    ]);
+    const contagens={solic:solicPend.length,riders:ridersRec.length,estudio:estAtrasados.length,comunic:agendaRec.length};
+    for(const chave in mapa){
+      const el=document.getElementById(mapa[chave]);
+      if(!el)continue;
+      const n=contagens[chave]||0;
+      el.textContent=n>9?'9+':n;
+      el.style.display=n>0?'block':'none';
+    }
+    // Indicadores no menu "Mais" — Solicitações e Estúdio vivem lá dentro,
+    // escondidos atrás de um clique; o ponto no botão avisa sem precisar abrir.
+    const solicBadge=document.getElementById('solic-nav-badge');
+    if(solicBadge){solicBadge.textContent=solicPend.length>9?'9+':solicPend.length;solicBadge.style.display=solicPend.length>0?'inline-block':'none';}
+    _atualizarBadgeEstudio(estAtrasados.length);
+    const dot=document.getElementById('mais-nav-dot');
+    if(dot)dot.style.display=(solicPend.length>0||estAtrasados.length>0)?'inline-block':'none';
+  }catch(e){}
+}
+
 function _filtrarComunicacoesAdmin(termo){
   const t=(termo||'').toLowerCase().trim();
   if(!t){_renderComunicacoesAdminLista(_comunicAgendaCache);return;}
@@ -6193,6 +6240,7 @@ function irPara(p){
   if(p==='estudio')renderEstudio();
   if(p==='comunic')renderComunicacoesAdmin();
   if(p==='eventos')renderEventos();
+  if(p==='upload')renderHomeBadges();
 }
 
 // ═══════════════════════════════════════════════
@@ -7003,6 +7051,7 @@ window.onFbAuthReady=async function(user){
     mostrarCardUltima();
     processarFilaSync();
     carregarVisualizacoes();
+    renderHomeBadges();
     if(!window._viewsTimer)window._viewsTimer=setInterval(carregarVisualizacoes,600000);
   } else {
     loginScreen?.classList.remove('hidden');
